@@ -1,0 +1,91 @@
+scalar DateTime
+
+enum CourseStatus {
+  draft
+  published
+}
+
+enum SortDirection {
+  ASC
+  DESC
+}
+
+type Course {
+  id: ID!
+  title: String!
+  description: String
+  status: CourseStatus!
+  createdAt: DateTime!
+  lessons: [Lesson!]!
+}
+
+type Lesson {
+  id: ID!
+  courseId: ID!
+  title: String!
+  durationMin: Int
+  order: Int
+  createdAt: DateTime!
+  course: Course!
+}
+
+type PageInfo {
+  page: Int!
+  limit: Int!
+  total: Int!
+}
+
+type CoursePage {
+  items: [Course!]!
+  pageInfo: PageInfo!
+}
+
+type LessonPage {
+  items: [Lesson!]!
+  pageInfo: PageInfo!
+}
+
+input PaginationInput {
+  page: Int
+  limit: Int
+}
+
+input CourseFilterInput {
+  status: CourseStatus
+  q: String
+}
+
+input CourseSortInput {
+  createdAt: SortDirection
+}
+
+input CreateCourseInput {
+  title: String!
+  description: String
+  status: CourseStatus!
+}
+
+input UpdateCourseInput {
+  title: String
+  description: String
+  status: CourseStatus
+}
+
+input CreateLessonInput {
+  courseId: ID!
+  title: String!
+  durationMin: Int
+  order: Int
+}
+
+type Query {
+  courses(filter: CourseFilterInput, pagination: PaginationInput, sort: CourseSortInput): CoursePage!
+  course(id: ID!): Course
+  lessons(courseId: ID!, pagination: PaginationInput): LessonPage!
+}
+
+type Mutation {
+  createCourse(input: CreateCourseInput!): Course!
+  updateCourse(id: ID!, input: UpdateCourseInput!): Course!
+  createLesson(input: CreateLessonInput!): Lesson!
+}
